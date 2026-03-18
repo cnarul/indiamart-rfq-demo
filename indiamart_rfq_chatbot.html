@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IndiaMART Conversational RFQ - Product Demo</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #FF6B35;
+            --primary-dark: #E85D2D;
+            --secondary: #004E89;
+            --bg-dark: #0A1128;
+            --bg-light: #F8F9FA;
+            --text-dark: #1A1A1A;
+            --text-light: #FFFFFF;
+            --success: #06D6A0;
+            --warning: #FFB703;
+            --border: #E0E0E0;
+            --shadow: rgba(0, 78, 137, 0.1);
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            color: var(--text-dark);
+        }
+
+        /* Header */
+        .header {
+            background: var(--bg-dark);
+            color: var(--text-light);
+            padding: 1.5rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            font-family: 'Space Mono', monospace;
+        }
+
+        .demo-badge {
+            background: var(--primary);
+            color: white;
+            padding: 0.4rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .quality-score {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 0.6rem 1.2rem;
+            border-radius: 30px;
+            backdrop-filter: blur(10px);
+        }
+
+        .score-label {
+            font-size: 0.85rem;
+            opacity: 0.9;
+        }
+
+        .score-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--success);
+            font-family: 'Space Mono', monospace;
+        }
+
+        .progress-bar {
+            width: 120px;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--success) 0%, var(--primary) 100%);
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            border-radius: 10px;
+        }
+
+        /* Chat Container */
+        .chat-container {
+            flex: 1;
+            max-width: 900px;
+            width: 100%;
+            margin: 2rem auto;
+            display: flex;
+            flex-direction: column;
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px var(--shadow);
+        }
+
+        /* Messages Area */
+        .messages {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            max-height: 500px;
+            background: linear-gradient(to bottom, #ffffff 0%, #f8f9fa 100%);
+        }
+
+        .message {
+            display: flex;
+            gap: 1rem;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.bot {
+            align-items: flex-start;
+        }
+
+        .message.user {
+            flex-direction: row-reverse;
+            align-items: flex-end;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+        }
+
+        .bot .avatar {
+            background: linear-gradient(135deg, var(--secondary) 0%, var(--primary) 100%);
+            color: white;
+        }
+
+        .user .avatar {
+            background: linear-gradient(135deg, #6C63FF 0%, #3F3D56 100%);
+            color: white;
+        }
+
+        .message-content {
+            max-width: 70%;
+            padding: 1rem 1.5rem;
+            border-radius: 16px;
+            line-height: 1.6;
+        }
+
+        .bot .message-content {
+            background: white;
+            border: 2px solid var(--border);
+            border-top-left-radius: 4px;
+        }
+
+        .user .message-content {
+            background: var(--secondary);
+            color: white;
+            border-top-right-radius: 4px;
+        }
+
+        /* Button Options */
+        .options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            margin-top: 1rem;
+            animation: fadeIn 0.3s ease-out 0.2s both;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        .option-btn {
+            padding: 0.7rem 1.2rem;
+            background: white;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+            border-radius: 25px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.9rem;
+            font-family: 'DM Sans', sans-serif;
+        }
+
+        .option-btn:hover {
+            background: var(--primary);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255, 107, 53, 0.3);
+        }
+
+        /* Info Cards */
+        .info-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1rem;
+            border-radius: 12px;
+            margin-top: 0.8rem;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .info-card strong {
+            display: block;
+            margin-bottom: 0.3rem;
+            font-size: 0.95rem;
+        }
+
+        .check-list {
+            list-style: none;
+            margin-top: 0.8rem;
+        }
+
+        .check-list li {
+            padding: 0.4rem 0;
+            padding-left: 1.5rem;
+            position: relative;
+        }
+
+        .check-list li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: var(--success);
+            font-weight: 700;
+        }
+
+        /* RFQ Summary */
+        .rfq-summary {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            padding: 1.2rem;
+            border-radius: 12px;
+            margin-top: 1rem;
+            color: white;
+        }
+
+        .rfq-summary h4 {
+            margin-bottom: 0.8rem;
+            font-size: 1.1rem;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.3);
+            padding-bottom: 0.5rem;
+        }
+
+        .rfq-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            font-size: 0.9rem;
+        }
+
+        .rfq-item strong {
+            opacity: 0.9;
+        }
+
+        /* Input Area */
+        .input-area {
+            padding: 1.5rem 2rem;
+            background: white;
+            border-top: 2px solid var(--border);
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .input-field {
+            flex: 1;
+            padding: 1rem 1.5rem;
+            border: 2px solid var(--border);
+            border-radius: 30px;
+            font-size: 1rem;
+            font-family: 'DM Sans', sans-serif;
+            transition: all 0.2s ease;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(255, 107, 53, 0.1);
+        }
+
+        .send-btn {
+            padding: 1rem 2rem;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 30px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 1rem;
+            font-family: 'DM Sans', sans-serif;
+        }
+
+        .send-btn:hover {
+            background: var(--primary-dark);
+            transform: scale(1.05);
+        }
+
+        .send-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Typing Indicator */
+        .typing {
+            display: none;
+            padding: 1rem 1.5rem;
+            background: white;
+            border: 2px solid var(--border);
+            border-radius: 16px;
+            border-top-left-radius: 4px;
+            width: fit-content;
+        }
+
+        .typing.active {
+            display: flex;
+            gap: 0.3rem;
+            align-items: center;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--secondary);
+            border-radius: 50%;
+            animation: bounce 1.4s infinite;
+        }
+
+        .typing-dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes bounce {
+            0%, 60%, 100% {
+                transform: translateY(0);
+            }
+            30% {
+                transform: translateY(-10px);
+            }
+        }
+
+        /* Completeness Hint */
+        .completeness-hint {
+            background: linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 100%);
+            padding: 0.8rem 1.2rem;
+            border-radius: 10px;
+            margin-top: 0.8rem;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.02);
+            }
+        }
+
+        .completeness-hint::before {
+            content: "💡";
+            font-size: 1.2rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 1rem;
+                padding: 1rem;
+            }
+
+            .chat-container {
+                margin: 1rem;
+                border-radius: 15px;
+            }
+
+            .message-content {
+                max-width: 85%;
+            }
+
+            .quality-score {
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-left">
+            <div class="logo">IndiaMART</div>
+            <div class="demo-badge">CONVERSATIONAL RFQ DEMO</div>
+        </div>
+        <div class="quality-score">
+            <span class="score-label">RFQ Completeness:</span>
+            <span class="score-value" id="scoreValue">0%</span>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="chat-container">
+        <div class="messages" id="messages">
+            <!-- Messages will be added here dynamically -->
+        </div>
+        <div class="input-area">
+            <input 
+                type="text" 
+                class="input-field" 
+                id="userInput" 
+                placeholder="Type your message here..."
+                disabled
+            >
+            <button class="send-btn" id="sendBtn" disabled>Send</button>
+        </div>
+    </div>
+
+    <script>
+        // Conversation state
+        let conversationState = {
+            currentStep: 0,
+            completeness: 0,
+            rfqData: {
+                productType: null,
+                useCase: null,
+                budget: null,
+                diameter: null,
+                quantity: null,
+                location: null,
+                timeline: null,
+                additionalDetails: null
+            }
+        };
+
+        // Conversation flow
+        const conversationFlow = [
+            {
+                bot: "Hi! I'm here to help you get accurate quotes from verified suppliers. What product are you looking for?",
+                options: null,
+                expectInput: true,
+                completeness: 10
+            },
+            {
+                bot: "Great! I can help with that. Pipes come in different types based on their use. What will you use them for?",
+                options: [
+                    { text: "💧 Water supply", value: "water_supply" },
+                    { text: "🔥 Gas lines", value: "gas_lines" },
+                    { text: "🚰 Sewage", value: "sewage" },
+                    { text: "🏭 Industrial use", value: "industrial" }
+                ],
+                field: "useCase",
+                completeness: 25
+            },
+            {
+                bot: null, // Dynamic based on use case
+                infoCard: {
+                    water_supply: "For water supply, I recommend:<br><strong>• SS (Stainless Steel)</strong> - Premium, rust-proof, food-grade<br><strong>• CPVC</strong> - Hot/cold water, affordable<br><strong>• PVC</strong> - Cold water only, economical",
+                    gas_lines: "For gas lines, you'll need:<br><strong>• MS (Mild Steel)</strong> - Standard for gas, strong<br><strong>• GI (Galvanized Iron)</strong> - Corrosion resistant",
+                    sewage: "For sewage systems:<br><strong>• PVC</strong> - Chemical resistant, durable<br><strong>• RCC</strong> - Heavy-duty, underground",
+                    industrial: "For industrial use, specifications vary. I'll need more details about pressure and temperature requirements."
+                },
+                options: null,
+                expectInput: false,
+                completeness: 35
+            },
+            {
+                bot: "What's your budget range? This helps me recommend the right material.",
+                options: [
+                    { text: "💰 Economy (MS/GI)", value: "economy" },
+                    { text: "💎 Premium/Long-term (SS)", value: "premium" }
+                ],
+                field: "budget",
+                completeness: 45
+            },
+            {
+                bot: "Perfect choice! Now, what diameter do you need? Common sizes for pipes:",
+                options: [
+                    { text: '1/2 inch', value: '0.5' },
+                    { text: '1 inch', value: '1' },
+                    { text: '2 inches', value: '2' },
+                    { text: '3 inches', value: '3' },
+                    { text: 'Custom size', value: 'custom' }
+                ],
+                field: "diameter",
+                completeness: 55
+            },
+            {
+                bot: "Great! How many pieces do you need approximately?",
+                options: null,
+                expectInput: true,
+                field: "quantity",
+                validation: "number",
+                completeness: 65
+            },
+            {
+                bot: "Where should suppliers deliver the order?",
+                options: null,
+                expectInput: true,
+                field: "location",
+                completeness: 75
+            },
+            {
+                bot: "When do you need delivery by? (You can say 'next month', '15 days', or a specific date)",
+                options: null,
+                expectInput: true,
+                field: "timeline",
+                completeness: 85
+            },
+            {
+                bot: "Almost done! Anything else you'd like suppliers to know? (thickness, certifications, brand preferences, etc.)<br><br><em>Don't worry - you can adjust these details later. This is just for initial quotes.</em>",
+                options: null,
+                expectInput: true,
+                field: "additionalDetails",
+                completeness: 95
+            },
+            {
+                bot: null, // Will show summary
+                showSummary: true,
+                completeness: 100
+            }
+        ];
+
+        // DOM elements
+        const messagesContainer = document.getElementById('messages');
+        const userInput = document.getElementById('userInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const scoreValue = document.getElementById('scoreValue');
+        const progressFill = document.getElementById('progressFill');
+
+        // Initialize
+        window.addEventListener('DOMContentLoaded', () => {
+            setTimeout(() => {
+                showBotMessage(conversationFlow[0]);
+            }, 500);
+        });
+
+        // Add bot message
+        function addBotMessage(text, hasOptions = false, optionButtons = null, additionalContent = null) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message bot';
+            
+            let optionsHTML = '';
+            if (hasOptions && optionButtons) {
+                optionsHTML = '<div class="options">';
+                optionButtons.forEach(option => {
+                    optionsHTML += `<button class="option-btn" data-value="${option.value}">${option.text}</button>`;
+                });
+                optionsHTML += '</div>';
+            }
+
+            messageDiv.innerHTML = `
+                <div class="avatar">IM</div>
+                <div class="message-content">
+                    ${text}
+                    ${additionalContent || ''}
+                    ${optionsHTML}
+                </div>
+            `;
+            
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+
+            // Add click handlers to option buttons
+            if (hasOptions && optionButtons) {
+                const buttons = messageDiv.querySelectorAll('.option-btn');
+                buttons.forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        handleOptionClick(btn.dataset.value, btn.textContent);
+                        buttons.forEach(b => b.disabled = true);
+                    });
+                });
+            }
+        }
+
+        // Add user message
+        function addUserMessage(text) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message user';
+            
+            messageDiv.innerHTML = `
+                <div class="avatar">U</div>
+                <div class="message-content">${text}</div>
+            `;
+            
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        // Show typing indicator
+        function showTyping() {
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'message bot';
+            typingDiv.id = 'typing-indicator';
+            typingDiv.innerHTML = `
+                <div class="avatar">IM</div>
+                <div class="typing active">
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                </div>
+            `;
+            messagesContainer.appendChild(typingDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function hideTyping() {
+            const typing = document.getElementById('typing-indicator');
+            if (typing) typing.remove();
+        }
+
+        // Update completeness score
+        function updateCompleteness(value) {
+            conversationState.completeness = value;
+            scoreValue.textContent = value + '%';
+            progressFill.style.width = value + '%';
+        }
+
+        // Show bot message from flow
+        function showBotMessage(step) {
+            showTyping();
+
+            setTimeout(() => {
+                hideTyping();
+
+                // Handle info card
+                if (step.infoCard) {
+                    const useCase = conversationState.rfqData.useCase;
+                    const infoContent = step.infoCard[useCase];
+                    addBotMessage('', false, null, `<div class="info-card">${infoContent}</div>`);
+                    
+                    // Auto-proceed to next step
+                    setTimeout(() => {
+                        conversationState.currentStep++;
+                        showBotMessage(conversationFlow[conversationState.currentStep]);
+                    }, 2000);
+                    return;
+                }
+
+                // Handle summary
+                if (step.showSummary) {
+                    showRFQSummary();
+                    return;
+                }
+
+                // Regular bot message
+                if (step.bot) {
+                    let additionalContent = '';
+                    
+                    // Add completeness hint if not at 100%
+                    if (step.completeness && step.completeness < 95) {
+                        const missing = getMissingFields();
+                        if (missing.length > 0) {
+                            additionalContent = `<div class="completeness-hint">Adding this info will help you get more accurate quotes!</div>`;
+                        }
+                    }
+
+                    addBotMessage(step.bot, !!step.options, step.options, additionalContent);
+                    
+                    updateCompleteness(step.completeness || conversationState.completeness);
+
+                    // Enable input if needed
+                    if (step.expectInput) {
+                        userInput.disabled = false;
+                        sendBtn.disabled = false;
+                        userInput.focus();
+                    }
+                }
+            }, 1000);
+        }
+
+        // Handle option click
+        function handleOptionClick(value, displayText) {
+            addUserMessage(displayText);
+            
+            const currentStep = conversationFlow[conversationState.currentStep];
+            if (currentStep.field) {
+                conversationState.rfqData[currentStep.field] = value;
+            }
+
+            // Move to next step
+            setTimeout(() => {
+                conversationState.currentStep++;
+                if (conversationState.currentStep < conversationFlow.length) {
+                    showBotMessage(conversationFlow[conversationState.currentStep]);
+                }
+            }, 500);
+        }
+
+        // Handle text input
+        sendBtn.addEventListener('click', sendMessage);
+        userInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendMessage();
+        });
+
+        function sendMessage() {
+            const text = userInput.value.trim();
+            if (!text) return;
+
+            addUserMessage(text);
+            userInput.value = '';
+            userInput.disabled = true;
+            sendBtn.disabled = true;
+
+            const currentStep = conversationFlow[conversationState.currentStep];
+            
+            // Save to state
+            if (currentStep.field) {
+                conversationState.rfqData[currentStep.field] = text;
+            }
+
+            // Validate if needed
+            if (currentStep.validation === 'number' && isNaN(text)) {
+                setTimeout(() => {
+                    addBotMessage("Hmm, that doesn't look like a number. Could you clarify the quantity?");
+                    userInput.disabled = false;
+                    sendBtn.disabled = false;
+                }, 800);
+                return;
+            }
+
+            // Move to next step
+            setTimeout(() => {
+                conversationState.currentStep++;
+                if (conversationState.currentStep < conversationFlow.length) {
+                    showBotMessage(conversationFlow[conversationState.currentStep]);
+                }
+            }, 500);
+        }
+
+        // Get missing fields
+        function getMissingFields() {
+            const missing = [];
+            Object.keys(conversationState.rfqData).forEach(key => {
+                if (!conversationState.rfqData[key]) {
+                    missing.push(key);
+                }
+            });
+            return missing;
+        }
+
+        // Show RFQ summary
+        function showRFQSummary() {
+            const data = conversationState.rfqData;
+            
+            // Determine product recommendation
+            let productName = "Pipes";
+            if (data.useCase === "water_supply") {
+                productName = data.budget === "premium" ? "SS (Stainless Steel) Pipes" : "CPVC Pipes";
+            } else if (data.useCase === "gas_lines") {
+                productName = "MS/GI Pipes";
+            } else if (data.useCase === "sewage") {
+                productName = "PVC Pipes";
+            }
+
+            const summaryHTML = `
+                <div class="rfq-summary">
+                    <h4>✅ Your Complete RFQ</h4>
+                    <div class="rfq-item"><strong>Product:</strong> <span>${productName}</span></div>
+                    <div class="rfq-item"><strong>Diameter:</strong> <span>${data.diameter} inch</span></div>
+                    <div class="rfq-item"><strong>Quantity:</strong> <span>${data.quantity} pieces</span></div>
+                    <div class="rfq-item"><strong>Delivery Location:</strong> <span>${data.location}</span></div>
+                    <div class="rfq-item"><strong>Timeline:</strong> <span>${data.timeline}</span></div>
+                    <div class="rfq-item"><strong>Additional Details:</strong> <span>${data.additionalDetails || 'None'}</span></div>
+                </div>
+            `;
+
+            addBotMessage(
+                `Perfect! Here's your complete RFQ. I'm now sending this to <strong>8 verified suppliers</strong> in your region.`,
+                false,
+                null,
+                summaryHTML
+            );
+
+            updateCompleteness(100);
+
+            setTimeout(() => {
+                addBotMessage(
+                    `🎉 <strong>RFQ sent successfully!</strong><br><br>You should receive quotes within <strong>2-4 hours</strong>.<br><br>` +
+                    `<ul class="check-list">` +
+                    `<li>Matched with suppliers who stock ${productName}</li>` +
+                    `<li>Filtered by location (${data.location})</li>` +
+                    `<li>Only verified, rated suppliers</li>` +
+                    `<li>Average response time: 1.5 hours</li>` +
+                    `</ul><br>` +
+                    `I'll notify you when quotes start coming in. You can view and compare them anytime! 📊`
+                );
+            }, 2000);
+        }
+    </script>
+</body>
+</html>
